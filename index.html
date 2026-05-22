@@ -1,0 +1,1535 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Performance Products Dashboard - Q2 2026</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: #F5F5F7;
+            color: #1D1D1F;
+            padding: 40px;
+        }
+
+        .header {
+            margin-bottom: 40px;
+        }
+
+        .header h1 {
+            font-size: 48px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .header .subtitle {
+            font-size: 20px;
+            color: #6E6E73;
+        }
+
+        .filters-container {
+            background: white;
+            border-radius: 16px;
+            padding: 28px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+            margin-bottom: 40px;
+        }
+
+        .filters-title {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 20px;
+        }
+
+        .filters-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .filter-label {
+            font-size: 13px;
+            font-weight: 600;
+            color: #6E6E73;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .filter-input, .filter-select {
+            padding: 12px 16px;
+            border: 1px solid #D2D2D7;
+            border-radius: 8px;
+            font-size: 15px;
+            font-family: inherit;
+            background: white;
+            transition: all 0.2s;
+        }
+
+        .filter-input:focus, .filter-select:focus {
+            outline: none;
+            border-color: #007AFF;
+            box-shadow: 0 0 0 3px rgba(0, 122, 255, 0.1);
+        }
+
+        .date-range-group {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .date-range-group input {
+            flex: 1;
+        }
+
+        .date-separator {
+            color: #6E6E73;
+            font-weight: 600;
+        }
+
+        .granularity-toggle {
+            display: flex;
+            gap: 0;
+            background: #F5F5F7;
+            border-radius: 8px;
+            padding: 4px;
+        }
+
+        .granularity-btn {
+            flex: 1;
+            padding: 10px 20px;
+            border: none;
+            background: transparent;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            color: #6E6E73;
+        }
+
+        .granularity-btn.active {
+            background: white;
+            color: #1D1D1F;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.08);
+        }
+
+        .apply-filters-btn {
+            padding: 12px 32px;
+            background: #007AFF;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .apply-filters-btn:hover {
+            background: #0051D5;
+        }
+
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+
+        .kpi-card {
+            background: white;
+            border-radius: 16px;
+            padding: 28px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+        }
+
+        .kpi-label {
+            font-size: 14px;
+            color: #6E6E73;
+            margin-bottom: 12px;
+            font-weight: 500;
+        }
+
+        .kpi-value {
+            font-size: 42px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .kpi-change {
+            font-size: 15px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .kpi-change.positive {
+            color: #34C759;
+        }
+
+        .kpi-change.negative {
+            color: #FF3B30;
+        }
+
+        .comparison-label {
+            font-size: 12px;
+            color: #86868B;
+            font-weight: 500;
+            margin-top: 4px;
+        }
+
+        .section {
+            margin-bottom: 40px;
+        }
+
+        .section-title {
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 20px;
+        }
+
+        .card-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 16px;
+            padding: 28px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .card-title {
+            font-size: 20px;
+            font-weight: 600;
+        }
+
+        .card-badge {
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .badge-mobile {
+            background: #E8F5E9;
+            color: #2E7D32;
+        }
+
+        .badge-web {
+            background: #E3F2FD;
+            color: #1565C0;
+        }
+
+        .badge-tv {
+            background: #F3E5F5;
+            color: #6A1B9A;
+        }
+
+        .metric-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid #F5F5F7;
+        }
+
+        .metric-row:last-child {
+            border-bottom: none;
+        }
+
+        .metric-label {
+            font-size: 15px;
+            color: #6E6E73;
+        }
+
+        .metric-value-container {
+            text-align: right;
+        }
+
+        .metric-value {
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .metric-comparison {
+            font-size: 12px;
+            font-weight: 600;
+            margin-top: 2px;
+        }
+
+        .concentration-badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 11px;
+            font-weight: 600;
+            margin-top: 8px;
+        }
+
+        .concentration-low {
+            background: #E8F5E9;
+            color: #2E7D32;
+        }
+
+        .concentration-medium {
+            background: #FFF3E0;
+            color: #E65100;
+        }
+
+        .concentration-high {
+            background: #FFEBEE;
+            color: #C62828;
+        }
+
+        .chart-container {
+            background: white;
+            border-radius: 16px;
+            padding: 28px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+            margin-bottom: 20px;
+        }
+
+        .chart-title {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .chart-subtitle {
+            font-size: 14px;
+            color: #6E6E73;
+            margin-bottom: 20px;
+        }
+
+        .pie-chart-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+
+        .pie-chart-card {
+            background: white;
+            border-radius: 16px;
+            padding: 28px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+        }
+
+        .pie-chart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .vertical-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+        }
+
+        .vertical-card {
+            background: white;
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+        }
+
+        .vertical-title {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 16px;
+            color: #6E6E73;
+        }
+
+        .vertical-spend {
+            font-size: 32px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .vertical-growth {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .vertical-comparison {
+            font-size: 12px;
+            color: #86868B;
+            margin-bottom: 16px;
+        }
+
+        .vertical-metric {
+            font-size: 13px;
+            color: #6E6E73;
+            margin-bottom: 6px;
+        }
+
+        .churn-table {
+            background: white;
+            border-radius: 16px;
+            padding: 28px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        thead {
+            border-bottom: 2px solid #F5F5F7;
+        }
+
+        th {
+            text-align: left;
+            padding: 16px;
+            font-size: 14px;
+            font-weight: 600;
+            color: #6E6E73;
+        }
+
+        td {
+            padding: 16px;
+            font-size: 15px;
+            border-bottom: 1px solid #F5F5F7;
+        }
+
+        tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .status-badge {
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .status-active {
+            background: #E8F5E9;
+            color: #2E7D32;
+        }
+
+        .status-atrisk {
+            background: #FFF3E0;
+            color: #E65100;
+        }
+
+        .status-churned {
+            background: #FFEBEE;
+            color: #C62828;
+        }
+
+        .change-indicator {
+            display: inline-block;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .priority-badge {
+            padding: 4px 8px;
+            border-radius: 6px;
+            font-size: 11px;
+            font-weight: 600;
+            margin-left: 8px;
+        }
+
+        .priority-high {
+            background: #FFEBEE;
+            color: #C62828;
+        }
+
+        .priority-medium {
+            background: #FFF3E0;
+            color: #E65100;
+        }
+
+        .priority-low {
+            background: #F5F5F7;
+            color: #6E6E73;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+            <div>
+                <h1>Performance Products Dashboard</h1>
+                <div class="subtitle">Performance Overview & Prioritization</div>
+            </div>
+            <div style="display: flex; gap: 12px;">
+                <button onclick="exportToPDF()" style="padding: 10px 20px; background: #007AFF; color: white; border: none; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer;">
+                    Export PDF
+                </button>
+                <button onclick="shareLink()" style="padding: 10px 20px; background: white; color: #007AFF; border: 2px solid #007AFF; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer;">
+                    Share Link
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filters -->
+    <div class="filters-container">
+        <div class="filters-title">Filters & Controls</div>
+        <div class="filters-grid">
+            <div class="filter-group">
+                <label class="filter-label">Advertiser</label>
+                <select class="filter-select" id="advertiserFilter" onchange="applyFilters()">
+                    <option value="all">All Advertisers</option>
+                    <option value="slotomania">Slotomania</option>
+                    <option value="wsop">WSOP</option>
+                    <option value="warner">Warner Bros</option>
+                    <option value="chase">Chase Bank</option>
+                    <option value="target">Target</option>
+                    <option value="netflix">Netflix</option>
+                    <option value="bestbuy">Best Buy</option>
+                    <option value="paramount">Paramount+</option>
+                    <option value="amex">American Express</option>
+                </select>
+            </div>
+
+            <div class="filter-group">
+                <label class="filter-label">Salesperson</label>
+                <select class="filter-select" id="salespersonFilter" onchange="applyFilters()">
+                    <option value="all">All Salespeople</option>
+                    <option value="john">John Martinez</option>
+                    <option value="sarah">Sarah Chen</option>
+                    <option value="michael">Michael Anderson</option>
+                    <option value="emily">Emily Rodriguez</option>
+                    <option value="david">David Kim</option>
+                    <option value="jessica">Jessica Thompson</option>
+                </select>
+            </div>
+
+            <div class="filter-group">
+                <label class="filter-label">Vertical</label>
+                <select class="filter-select" id="verticalFilter" onchange="applyFilters()">
+                    <option value="all">All Verticals</option>
+                    <option value="gaming">Gaming</option>
+                    <option value="mne">M&E</option>
+                    <option value="retail">Retail</option>
+                    <option value="finservices">Financial Services</option>
+                </select>
+            </div>
+
+            <div class="filter-group">
+                <label class="filter-label">Date Range</label>
+                <div class="date-range-group">
+                    <input type="date" class="filter-input" id="startDate" value="2026-04-01" onchange="applyFilters()">
+                    <span class="date-separator">—</span>
+                    <input type="date" class="filter-input" id="endDate" value="2026-06-30" onchange="applyFilters()">
+                </div>
+            </div>
+
+            <div class="filter-group">
+                <label class="filter-label">Time Granularity</label>
+                <div class="granularity-toggle">
+                    <button class="granularity-btn" data-granularity="daily">Daily</button>
+                    <button class="granularity-btn" data-granularity="weekly">Weekly</button>
+                    <button class="granularity-btn active" data-granularity="quarterly">Quarterly</button>
+                </div>
+            </div>
+
+            <div class="filter-group" style="display: flex; align-items: flex-end;">
+                <button class="apply-filters-btn" onclick="applyFilters()">Apply Filters</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Executive KPIs -->
+    <div class="kpi-grid">
+        <div class="kpi-card">
+            <div class="kpi-label">Total Revenue</div>
+            <div class="kpi-value" id="totalRevenue">$24.3M</div>
+            <div class="kpi-change positive" id="revenueChange">↑ 42%</div>
+            <div class="comparison-label" id="revenueComparison">vs Q1 2026</div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-label">Active Advertisers</div>
+            <div class="kpi-value" id="activeAdvertisers">287</div>
+            <div class="kpi-change positive" id="advertisersChange">↑ 18%</div>
+            <div class="comparison-label" id="advertisersComparison">vs Q1 2026</div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-label">Churn Rate</div>
+            <div class="kpi-value" id="churnRate">8.3%</div>
+            <div class="kpi-change negative" id="churnChange">↑ 2.1%</div>
+            <div class="comparison-label" id="churnComparison">vs Q1 2026</div>
+        </div>
+    </div>
+
+    <!-- Spend Distribution (Pie Charts) -->
+    <div class="section">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+            <div class="section-title" style="margin-bottom: 0;">Spend Distribution</div>
+            <div class="granularity-toggle">
+                <button class="granularity-btn active" id="viewProduct" onclick="switchPieView('product')">By Product <span style="margin-left: 4px;">→</span></button>
+                <button class="granularity-btn" id="viewVertical" onclick="switchPieView('vertical')">By Vertical <span style="margin-left: 4px;">→</span></button>
+            </div>
+        </div>
+        <div class="pie-chart-grid">
+            <div class="pie-chart-card">
+                <div class="pie-chart-header">
+                    <div class="card-title" id="pie1Title">Mobile Conversion</div>
+                    <div class="card-badge badge-mobile" id="pie1Total">$12.8M</div>
+                </div>
+                <canvas id="pie1Chart" height="300"></canvas>
+            </div>
+            <div class="pie-chart-card">
+                <div class="pie-chart-header">
+                    <div class="card-title" id="pie2Title">Web Conversion</div>
+                    <div class="card-badge badge-web" id="pie2Total">$7.6M</div>
+                </div>
+                <canvas id="pie2Chart" height="300"></canvas>
+            </div>
+            <div class="pie-chart-card">
+                <div class="pie-chart-header">
+                    <div class="card-title" id="pie3Title">TV Conversion</div>
+                    <div class="card-badge badge-tv" id="pie3Total">$3.9M</div>
+                </div>
+                <canvas id="pie3Chart" height="300"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- Product Performance -->
+    <div class="section">
+        <div class="section-title">Product Performance</div>
+        <div class="card-grid">
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">Mobile Conversion</div>
+                    <div class="card-badge badge-mobile">MOBILE</div>
+                </div>
+                <div class="metric-row">
+                    <div class="metric-label">Ad Spend</div>
+                    <div class="metric-value-container">
+                        <div class="metric-value" id="mobileSpend">$12.8M</div>
+                        <div class="metric-comparison" style="color: #34C759;" id="mobileSpendChange">+54% vs Q1</div>
+                    </div>
+                </div>
+                <div class="metric-row">
+                    <div class="metric-label">Active Advertisers</div>
+                    <div class="metric-value-container">
+                        <div class="metric-value" id="mobileAdvertisers">142</div>
+                        <div class="metric-comparison" style="color: #34C759;" id="mobileAdvertisersChange">+21 vs Q1</div>
+                    </div>
+                </div>
+                <div class="metric-row">
+                    <div class="metric-label">Top 10 Concentration</div>
+                    <div class="metric-value-container">
+                        <div class="metric-value" id="mobileConcentration">68.2%</div>
+                        <div class="concentration-badge concentration-medium" id="mobileConcentrationBadge">MEDIUM</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">Web Conversion</div>
+                    <div class="card-badge badge-web">WEB</div>
+                </div>
+                <div class="metric-row">
+                    <div class="metric-label">Ad Spend</div>
+                    <div class="metric-value-container">
+                        <div class="metric-value" id="webSpend">$7.6M</div>
+                        <div class="metric-comparison" style="color: #34C759;" id="webSpendChange">+31% vs Q1</div>
+                    </div>
+                </div>
+                <div class="metric-row">
+                    <div class="metric-label">Active Advertisers</div>
+                    <div class="metric-value-container">
+                        <div class="metric-value" id="webAdvertisers">89</div>
+                        <div class="metric-comparison" style="color: #34C759;" id="webAdvertisersChange">+14 vs Q1</div>
+                    </div>
+                </div>
+                <div class="metric-row">
+                    <div class="metric-label">Top 10 Concentration</div>
+                    <div class="metric-value-container">
+                        <div class="metric-value" id="webConcentration">72.8%</div>
+                        <div class="concentration-badge concentration-high" id="webConcentrationBadge">HIGH</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">CTV Conversion</div>
+                    <div class="card-badge badge-tv">CTV</div>
+                </div>
+                <div class="metric-row">
+                    <div class="metric-label">Ad Spend</div>
+                    <div class="metric-value-container">
+                        <div class="metric-value" id="ctvSpend">$3.9M</div>
+                        <div class="metric-comparison" style="color: #34C759;" id="ctvSpendChange">+28% vs Q1</div>
+                    </div>
+                </div>
+                <div class="metric-row">
+                    <div class="metric-label">Active Advertisers</div>
+                    <div class="metric-value-container">
+                        <div class="metric-value" id="ctvAdvertisers">56</div>
+                        <div class="metric-comparison" style="color: #34C759;" id="ctvAdvertisersChange">+9 vs Q1</div>
+                    </div>
+                </div>
+                <div class="metric-row">
+                    <div class="metric-label">Top 10 Concentration</div>
+                    <div class="metric-value-container">
+                        <div class="metric-value" id="ctvConcentration">81.4%</div>
+                        <div class="concentration-badge concentration-high" id="ctvConcentrationBadge">HIGH</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Spend Trend Chart -->
+    <div class="chart-container">
+        <div class="chart-title">Spend Trend</div>
+        <div class="chart-subtitle" id="chartSubtitle">Quarterly View (Q1 2025 - Q2 2026) • Cohort Comparison vs Previous Period</div>
+        <canvas id="spendChart" height="80"></canvas>
+    </div>
+
+    <!-- Vertical Performance -->
+    <div class="section">
+        <div class="section-title">Vertical Performance</div>
+        <div class="vertical-grid">
+            <div class="vertical-card">
+                <div class="vertical-title">GAMING</div>
+                <div class="vertical-spend" id="gamingSpend">$8.2M</div>
+                <div class="vertical-growth" style="color: #34C759;" id="gamingGrowth">↑ 67%</div>
+                <div class="vertical-comparison" id="gamingComparison">vs Q1 2026 ($4.9M)</div>
+                <div class="vertical-metric" id="gamingAdvertisers">52 Advertisers (+14 vs Q1)</div>
+                <div class="vertical-metric" id="gamingChurn">Churn: 6.2% (+0.8% vs Q1)</div>
+            </div>
+
+            <div class="vertical-card">
+                <div class="vertical-title">M&E</div>
+                <div class="vertical-spend" id="mneSpend">$6.4M</div>
+                <div class="vertical-growth" style="color: #34C759;" id="mneGrowth">↑ 38%</div>
+                <div class="vertical-comparison" id="mneComparison">vs Q1 2026 ($4.6M)</div>
+                <div class="vertical-metric" id="mneAdvertisers">74 Advertisers (+11 vs Q1)</div>
+                <div class="vertical-metric" id="mneChurn">Churn: 8.1% (+1.9% vs Q1)</div>
+            </div>
+
+            <div class="vertical-card">
+                <div class="vertical-title">RETAIL</div>
+                <div class="vertical-spend" id="retailSpend">$5.8M</div>
+                <div class="vertical-growth" style="color: #34C759;" id="retailGrowth">↑ 42%</div>
+                <div class="vertical-comparison" id="retailComparison">vs Q1 2026 ($4.1M)</div>
+                <div class="vertical-metric" id="retailAdvertisers">98 Advertisers (+18 vs Q1)</div>
+                <div class="vertical-metric" id="retailChurn">Churn: 9.4% (+2.7% vs Q1)</div>
+            </div>
+
+            <div class="vertical-card">
+                <div class="vertical-title">FIN SERVICES</div>
+                <div class="vertical-spend" id="finSpend">$3.9M</div>
+                <div class="vertical-growth" style="color: #34C759;" id="finGrowth">↑ 29%</div>
+                <div class="vertical-comparison" id="finComparison">vs Q1 2026 ($3.0M)</div>
+                <div class="vertical-metric" id="finAdvertisers">63 Advertisers (+8 vs Q1)</div>
+                <div class="vertical-metric" id="finChurn">Churn: 10.7% (+3.5% vs Q1)</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Product Mix by Vertical Chart -->
+    <div class="chart-container">
+        <div class="chart-title">Product Mix by Vertical</div>
+        <div class="chart-subtitle">Mobile, Web, TV across Gaming, M&E, Retail, Fin Services</div>
+        <canvas id="productMixChart" height="80"></canvas>
+    </div>
+
+    <!-- Client Health & Prioritization -->
+    <div class="section">
+        <div class="section-title">Client Prioritization</div>
+        <div class="churn-table">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Advertiser</th>
+                        <th>Salesperson</th>
+                        <th>Vertical(s)</th>
+                        <th>Product(s)</th>
+                        <th>Q2 Spend</th>
+                        <th>SOV</th>
+                        <th>Change vs Q1</th>
+                        <th>Priority</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody id="clientTableBody">
+                    <tr>
+                        <td>Slotomania</td>
+                        <td>John Martinez</td>
+                        <td>Gaming</td>
+                        <td>Mobile</td>
+                        <td>$842K</td>
+                        <td><strong>6.6%</strong></td>
+                        <td><span class="change-indicator" style="color: #34C759;">+87%</span></td>
+                        <td><span class="priority-badge priority-high">WHALE</span></td>
+                        <td><span class="status-badge status-active">Active</span></td>
+                    </tr>
+                    <tr>
+                        <td>Amazon</td>
+                        <td>Emily Rodriguez</td>
+                        <td>Retail</td>
+                        <td>Web</td>
+                        <td>$892K</td>
+                        <td><strong>11.7%</strong></td>
+                        <td><span class="change-indicator" style="color: #34C759;">+52%</span></td>
+                        <td><span class="priority-badge priority-high">WHALE</span></td>
+                        <td><span class="status-badge status-active">Active</span></td>
+                    </tr>
+                    <tr>
+                        <td>Walmart</td>
+                        <td>Emily Rodriguez</td>
+                        <td>Retail</td>
+                        <td>Web</td>
+                        <td>$734K</td>
+                        <td><strong>9.7%</strong></td>
+                        <td><span class="change-indicator" style="color: #34C759;">+48%</span></td>
+                        <td><span class="priority-badge priority-high">WHALE</span></td>
+                        <td><span class="status-badge status-active">Active</span></td>
+                    </tr>
+                    <tr>
+                        <td>WSOP</td>
+                        <td>John Martinez</td>
+                        <td>Gaming</td>
+                        <td>Mobile</td>
+                        <td>$724K</td>
+                        <td><strong>5.7%</strong></td>
+                        <td><span class="change-indicator" style="color: #34C759;">+62%</span></td>
+                        <td><span class="priority-badge priority-high">WHALE</span></td>
+                        <td><span class="status-badge status-active">Active</span></td>
+                    </tr>
+                    <tr>
+                        <td>TriPeaks</td>
+                        <td>John Martinez</td>
+                        <td>Gaming</td>
+                        <td>Mobile</td>
+                        <td>$686K</td>
+                        <td><strong>5.4%</strong></td>
+                        <td><span class="change-indicator" style="color: #34C759;">+71%</span></td>
+                        <td><span class="priority-badge priority-high">WHALE</span></td>
+                        <td><span class="status-badge status-active">Active</span></td>
+                    </tr>
+                    <tr>
+                        <td>Warner Bros</td>
+                        <td>Sarah Chen</td>
+                        <td>M&E</td>
+                        <td>Mobile, Web, CTV</td>
+                        <td>$628K</td>
+                        <td><strong>4.9%</strong></td>
+                        <td><span class="change-indicator" style="color: #34C759;">+45%</span></td>
+                        <td><span class="priority-badge priority-medium">KEY</span></td>
+                        <td><span class="status-badge status-active">Active</span></td>
+                    </tr>
+                    <tr>
+                        <td>Target</td>
+                        <td>Emily Rodriguez</td>
+                        <td>Retail</td>
+                        <td>Mobile, Web</td>
+                        <td>$486K</td>
+                        <td><strong>3.8%</strong></td>
+                        <td><span class="change-indicator" style="color: #34C759;">+34%</span></td>
+                        <td><span class="priority-badge priority-medium">KEY</span></td>
+                        <td><span class="status-badge status-active">Active</span></td>
+                    </tr>
+                    <tr>
+                        <td>HBO Max</td>
+                        <td>Sarah Chen</td>
+                        <td>M&E</td>
+                        <td>CTV</td>
+                        <td>$524K</td>
+                        <td><strong>13.4%</strong></td>
+                        <td><span class="change-indicator" style="color: #34C759;">+38%</span></td>
+                        <td><span class="priority-badge priority-high">WHALE</span></td>
+                        <td><span class="status-badge status-active">Active</span></td>
+                    </tr>
+                    <tr>
+                        <td>Netflix</td>
+                        <td>Sarah Chen</td>
+                        <td>M&E</td>
+                        <td>Mobile, CTV</td>
+                        <td>$394K</td>
+                        <td><strong>3.1%</strong></td>
+                        <td><span class="change-indicator" style="color: #FF9800;">-12%</span></td>
+                        <td><span class="priority-badge priority-high">AT RISK</span></td>
+                        <td><span class="status-badge status-atrisk">At Risk</span></td>
+                    </tr>
+                    <tr>
+                        <td>Paramount+</td>
+                        <td>David Kim</td>
+                        <td>M&E, Gaming</td>
+                        <td>Mobile, CTV</td>
+                        <td>$243K</td>
+                        <td><strong>12.5%</strong></td>
+                        <td><span class="change-indicator" style="color: #FF9800;">-24%</span></td>
+                        <td><span class="priority-badge priority-high">AT RISK</span></td>
+                        <td><span class="status-badge status-atrisk">At Risk</span></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        let spendChartInstance, productMixChartInstance;
+        let pie1Instance, pie2Instance, pie3Instance;
+        let currentGranularity = 'quarterly';
+        let currentPieView = 'product';
+
+        // Base advertiser data
+        const baseData = {
+            mobile: {
+                labels: ['Slotomania', 'WSOP', 'TriPeaks', 'Warner Bros', 'Chase Bank', 'Target', 'DoorDash', 'Uber', 'Netflix', 'Disney+', 'Others'],
+                data: [842, 724, 686, 628, 512, 486, 458, 423, 394, 371, 4276],
+                percentages: [6.6, 5.7, 5.4, 4.9, 4.0, 3.8, 3.6, 3.3, 3.1, 2.9, 33.6]
+            },
+            web: {
+                labels: ['Amazon', 'Walmart', 'Target', 'eBay', 'Best Buy', 'Booking.com', 'Expedia', 'Chase Bank', 'Capital One', 'Etsy', 'Others'],
+                data: [892, 734, 612, 528, 487, 445, 418, 392, 364, 341, 2387],
+                percentages: [11.7, 9.7, 8.1, 6.9, 6.4, 5.9, 5.5, 5.2, 4.8, 4.5, 31.4]
+            },
+            ctv: {
+                labels: ['HBO Max', 'Paramount+', 'Peacock', 'Disney+', 'Hulu', 'Netflix', 'Apple TV+', 'MGM+', 'AMC+', 'Showtime', 'Others'],
+                data: [524, 486, 447, 392, 358, 324, 287, 251, 218, 189, 724],
+                percentages: [13.4, 12.5, 11.5, 10.1, 9.2, 8.3, 7.4, 6.4, 5.6, 4.8, 18.6]
+            }
+        };
+
+        // Vertical data - showing products within each vertical
+        const verticalData = {
+            gaming: {
+                labels: ['Mobile Conversion', 'Web Conversion', 'TV Conversion'],
+                data: [5800, 1600, 800],
+                percentages: [70.7, 19.5, 9.8]
+            },
+            retail: {
+                labels: ['Web Conversion', 'Mobile Conversion', 'TV Conversion'],
+                data: [2800, 2400, 600],
+                percentages: [48.3, 41.4, 10.3]
+            },
+            finservices: {
+                labels: ['TV Conversion', 'Mobile Conversion', 'Web Conversion'],
+                data: [1400, 1400, 1100],
+                percentages: [35.9, 35.9, 28.2]
+            }
+        };
+
+        function switchPieView(view) {
+            currentPieView = view;
+
+            // Update button states
+            document.getElementById('viewProduct').classList.toggle('active', view === 'product');
+            document.getElementById('viewVertical').classList.toggle('active', view === 'vertical');
+
+            // Get current filter multiplier
+            const advertiser = document.getElementById('advertiserFilter').value;
+            const salesperson = document.getElementById('salespersonFilter').value;
+            const vertical = document.getElementById('verticalFilter').value;
+
+            let multiplier = 1.0;
+            if (vertical !== 'all') {
+                multiplier = 0.35;
+            }
+            if (salesperson !== 'all') {
+                multiplier *= 0.17;
+            }
+            if (advertiser !== 'all') {
+                multiplier *= 0.05;
+            }
+
+            // Rebuild pie charts with appropriate data
+            if (view === 'product') {
+                // Update titles
+                document.getElementById('pie1Title').textContent = 'Mobile Conversion';
+                document.getElementById('pie2Title').textContent = 'Web Conversion';
+                document.getElementById('pie3Title').textContent = 'TV Conversion';
+
+                document.getElementById('pie1Total').textContent = `$${(12.8 * multiplier).toFixed(1)}M`;
+                document.getElementById('pie2Total').textContent = `$${(7.6 * multiplier).toFixed(1)}M`;
+                document.getElementById('pie3Total').textContent = `$${(3.9 * multiplier).toFixed(1)}M`;
+
+                document.getElementById('pie1Total').className = 'card-badge badge-mobile';
+                document.getElementById('pie2Total').className = 'card-badge badge-web';
+                document.getElementById('pie3Total').className = 'card-badge badge-tv';
+
+                const mobileFiltered = {
+                    labels: baseData.mobile.labels.slice(),
+                    data: baseData.mobile.data.map(v => Math.round(v * multiplier)),
+                    percentages: baseData.mobile.percentages.slice()
+                };
+                const webFiltered = {
+                    labels: baseData.web.labels.slice(),
+                    data: baseData.web.data.map(v => Math.round(v * multiplier)),
+                    percentages: baseData.web.percentages.slice()
+                };
+                const ctvFiltered = {
+                    labels: baseData.ctv.labels.slice(),
+                    data: baseData.ctv.data.map(v => Math.round(v * multiplier)),
+                    percentages: baseData.ctv.percentages.slice()
+                };
+                initPieCharts(mobileFiltered, webFiltered, ctvFiltered);
+            } else {
+                // Update titles
+                document.getElementById('pie1Title').textContent = 'Gaming';
+                document.getElementById('pie2Title').textContent = 'Retail';
+                document.getElementById('pie3Title').textContent = 'Fin Services';
+
+                document.getElementById('pie1Total').textContent = `$${(8.2 * multiplier).toFixed(1)}M`;
+                document.getElementById('pie2Total').textContent = `$${(5.8 * multiplier).toFixed(1)}M`;
+                document.getElementById('pie3Total').textContent = `$${(3.9 * multiplier).toFixed(1)}M`;
+
+                document.getElementById('pie1Total').className = 'card-badge badge-mobile';
+                document.getElementById('pie2Total').className = 'card-badge badge-web';
+                document.getElementById('pie3Total').className = 'card-badge badge-tv';
+
+                const gamingVertical = {
+                    labels: verticalData.gaming.labels.slice(),
+                    data: verticalData.gaming.data.map(v => Math.round(v * multiplier)),
+                    percentages: verticalData.gaming.percentages.slice()
+                };
+                const retailVertical = {
+                    labels: verticalData.retail.labels.slice(),
+                    data: verticalData.retail.data.map(v => Math.round(v * multiplier)),
+                    percentages: verticalData.retail.percentages.slice()
+                };
+                const finVertical = {
+                    labels: verticalData.finservices.labels.slice(),
+                    data: verticalData.finservices.data.map(v => Math.round(v * multiplier)),
+                    percentages: verticalData.finservices.percentages.slice()
+                };
+                initPieCharts(gamingVertical, retailVertical, finVertical);
+            }
+        }
+
+        // Color palettes
+        const mobileColors = [
+            '#2E7D32', '#388E3C', '#43A047', '#4CAF50', '#66BB6A',
+            '#81C784', '#A5D6A7', '#C8E6C9', '#E8F5E9', '#F1F8E9', '#DCEDC8'
+        ];
+
+        const webColors = [
+            '#1565C0', '#1976D2', '#1E88E5', '#2196F3', '#42A5F5',
+            '#64B5F6', '#90CAF9', '#BBDEFB', '#E3F2FD', '#E8EAF6', '#C5CAE9'
+        ];
+
+        const ctvColors = [
+            '#6A1B9A', '#7B1FA2', '#8E24AA', '#9C27B0', '#AB47BC',
+            '#BA68C8', '#CE93D8', '#E1BEE7', '#F3E5F5', '#EDE7F6', '#D1C4E9'
+        ];
+
+        // Initialize pie charts
+        function initPieCharts(data1, data2, data3) {
+            // Pie Chart 1
+            if (pie1Instance) pie1Instance.destroy();
+            const ctx1 = document.getElementById('pie1Chart').getContext('2d');
+            pie1Instance = new Chart(ctx1, {
+                type: 'pie',
+                data: {
+                    labels: data1.labels,
+                    datasets: [{
+                        data: data1.data,
+                        backgroundColor: mobileColors,
+                        borderWidth: 2,
+                        borderColor: '#FFFFFF'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                font: { size: 11 },
+                                padding: 10,
+                                generateLabels: function(chart) {
+                                    const data = chart.data;
+                                    return data.labels.map((label, i) => ({
+                                        text: `${label}: $${data.datasets[0].data[i]}K (${data1.percentages[i]}%)`,
+                                        fillStyle: data.datasets[0].backgroundColor[i],
+                                        hidden: false,
+                                        index: i
+                                    }));
+                                }
+                            }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    const label = context.label || '';
+                                    const value = context.parsed || 0;
+                                    const percentage = data1.percentages[context.dataIndex];
+                                    return `${label}: $${value}K (${percentage}%)`;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+
+            // Pie Chart 2
+            if (pie2Instance) pie2Instance.destroy();
+            const ctx2 = document.getElementById('pie2Chart').getContext('2d');
+            pie2Instance = new Chart(ctx2, {
+                type: 'pie',
+                data: {
+                    labels: data2.labels,
+                    datasets: [{
+                        data: data2.data,
+                        backgroundColor: webColors,
+                        borderWidth: 2,
+                        borderColor: '#FFFFFF'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                font: { size: 11 },
+                                padding: 10,
+                                generateLabels: function(chart) {
+                                    const data = chart.data;
+                                    return data.labels.map((label, i) => ({
+                                        text: `${label}: $${data.datasets[0].data[i]}K (${data2.percentages[i]}%)`,
+                                        fillStyle: data.datasets[0].backgroundColor[i],
+                                        hidden: false,
+                                        index: i
+                                    }));
+                                }
+                            }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    const label = context.label || '';
+                                    const value = context.parsed || 0;
+                                    const percentage = data2.percentages[context.dataIndex];
+                                    return `${label}: $${value}K (${percentage}%)`;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+
+            // Pie Chart 3
+            if (pie3Instance) pie3Instance.destroy();
+            const ctx3 = document.getElementById('pie3Chart').getContext('2d');
+            pie3Instance = new Chart(ctx3, {
+                type: 'pie',
+                data: {
+                    labels: data3.labels,
+                    datasets: [{
+                        data: data3.data,
+                        backgroundColor: ctvColors,
+                        borderWidth: 2,
+                        borderColor: '#FFFFFF'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                font: { size: 11 },
+                                padding: 10,
+                                generateLabels: function(chart) {
+                                    const data = chart.data;
+                                    return data.labels.map((label, i) => ({
+                                        text: `${label}: $${data.datasets[0].data[i]}K (${data3.percentages[i]}%)`,
+                                        fillStyle: data.datasets[0].backgroundColor[i],
+                                        hidden: false,
+                                        index: i
+                                    }));
+                                }
+                            }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    const label = context.label || '';
+                                    const value = context.parsed || 0;
+                                    const percentage = data3.percentages[context.dataIndex];
+                                    return `${label}: $${value}K (${percentage}%)`;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Granularity toggle
+        document.querySelectorAll('.granularity-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                document.querySelectorAll('.granularity-btn').forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+                currentGranularity = this.dataset.granularity;
+                updateChartSubtitles();
+                updateComparisonLabels();
+                updateCharts();
+            });
+        });
+
+        function updateComparisonLabels() {
+            const labels = {
+                'daily': 'vs Previous Day',
+                'weekly': 'vs Previous Week',
+                'quarterly': 'vs Q1 2026'
+            };
+            const label = labels[currentGranularity];
+            document.getElementById('revenueComparison').textContent = label;
+            document.getElementById('advertisersComparison').textContent = label;
+            document.getElementById('churnComparison').textContent = label;
+        }
+
+        function updateChartSubtitles() {
+            const subtitles = {
+                'daily': 'Daily View (Last 30 Days) • Cohort Comparison vs Previous 30 Days',
+                'weekly': 'Weekly View (Last 12 Weeks) • Cohort Comparison vs Previous 12 Weeks',
+                'quarterly': 'Quarterly View (Q1 2025 - Q2 2026) • Cohort Comparison vs Previous Period'
+            };
+            document.getElementById('chartSubtitle').textContent = subtitles[currentGranularity];
+        }
+
+        function applyFilters() {
+            const advertiser = document.getElementById('advertiserFilter').value;
+            const salesperson = document.getElementById('salespersonFilter').value;
+            const vertical = document.getElementById('verticalFilter').value;
+            const startDate = document.getElementById('startDate').value;
+            const endDate = document.getElementById('endDate').value;
+
+            // Calculate filter multiplier
+            let multiplier = 1.0;
+            if (vertical !== 'all') {
+                multiplier = 0.35; // Single vertical is ~35% of total
+            }
+            if (salesperson !== 'all') {
+                multiplier *= 0.17; // Single salesperson is ~17% of total
+            }
+            if (advertiser !== 'all') {
+                multiplier *= 0.05; // Single advertiser is ~5% of total
+            }
+
+            // Update KPIs
+            const baseRevenue = 24.3;
+            const baseAdvertisers = 287;
+            const baseDealSize = 84.7;
+            const baseChurn = 8.3;
+
+            document.getElementById('totalRevenue').textContent = `$${(baseRevenue * multiplier).toFixed(1)}M`;
+            document.getElementById('activeAdvertisers').textContent = Math.max(1, Math.round(baseAdvertisers * multiplier));
+            document.getElementById('churnRate').textContent = `${baseChurn}%`;
+
+            // Update Product Line Performance
+            document.getElementById('mobileSpend').textContent = `$${(12.8 * multiplier).toFixed(1)}M`;
+            document.getElementById('webSpend').textContent = `$${(7.6 * multiplier).toFixed(1)}M`;
+            document.getElementById('ctvSpend').textContent = `$${(3.9 * multiplier).toFixed(1)}M`;
+
+            document.getElementById('pie1Total').textContent = `$${(12.8 * multiplier).toFixed(1)}M`;
+            document.getElementById('pie2Total').textContent = `$${(7.6 * multiplier).toFixed(1)}M`;
+            document.getElementById('pie3Total').textContent = `$${(3.9 * multiplier).toFixed(1)}M`;
+
+            document.getElementById('mobileAdvertisers').textContent = Math.max(1, Math.round(142 * multiplier));
+            document.getElementById('webAdvertisers').textContent = Math.max(1, Math.round(89 * multiplier));
+            document.getElementById('ctvAdvertisers').textContent = Math.max(1, Math.round(56 * multiplier));
+
+            // Update Vertical Performance
+            document.getElementById('gamingSpend').textContent = `$${(8.2 * multiplier).toFixed(1)}M`;
+            document.getElementById('mneSpend').textContent = `$${(6.4 * multiplier).toFixed(1)}M`;
+            document.getElementById('retailSpend').textContent = `$${(5.8 * multiplier).toFixed(1)}M`;
+            document.getElementById('finSpend').textContent = `$${(3.9 * multiplier).toFixed(1)}M`;
+
+            document.getElementById('gamingAdvertisers').textContent = `${Math.max(1, Math.round(52 * multiplier))} Advertisers`;
+            document.getElementById('mneAdvertisers').textContent = `${Math.max(1, Math.round(74 * multiplier))} Advertisers`;
+            document.getElementById('retailAdvertisers').textContent = `${Math.max(1, Math.round(98 * multiplier))} Advertisers`;
+            document.getElementById('finAdvertisers').textContent = `${Math.max(1, Math.round(63 * multiplier))} Advertisers`;
+
+            // Update pie charts based on current view
+            if (currentPieView === 'product') {
+                const mobileFiltered = {
+                    labels: baseData.mobile.labels.slice(),
+                    data: baseData.mobile.data.map(v => Math.round(v * multiplier)),
+                    percentages: baseData.mobile.percentages.slice()
+                };
+                const webFiltered = {
+                    labels: baseData.web.labels.slice(),
+                    data: baseData.web.data.map(v => Math.round(v * multiplier)),
+                    percentages: baseData.web.percentages.slice()
+                };
+                const ctvFiltered = {
+                    labels: baseData.ctv.labels.slice(),
+                    data: baseData.ctv.data.map(v => Math.round(v * multiplier)),
+                    percentages: baseData.ctv.percentages.slice()
+                };
+                initPieCharts(mobileFiltered, webFiltered, ctvFiltered);
+            } else {
+                const gamingVertical = {
+                    labels: verticalData.gaming.labels.slice(),
+                    data: verticalData.gaming.data.map(v => Math.round(v * multiplier)),
+                    percentages: verticalData.gaming.percentages.slice()
+                };
+                const retailVertical = {
+                    labels: verticalData.retail.labels.slice(),
+                    data: verticalData.retail.data.map(v => Math.round(v * multiplier)),
+                    percentages: verticalData.retail.percentages.slice()
+                };
+                const finVertical = {
+                    labels: verticalData.finservices.labels.slice(),
+                    data: verticalData.finservices.data.map(v => Math.round(v * multiplier)),
+                    percentages: verticalData.finservices.percentages.slice()
+                };
+                initPieCharts(gamingVertical, retailVertical, finVertical);
+            }
+
+            updateCharts();
+
+            // Filter table rows
+            filterTableRows(advertiser, salesperson, vertical);
+        }
+
+        function filterTableRows(advertiser, salesperson, vertical) {
+            const rows = document.querySelectorAll('#clientTableBody tr');
+            rows.forEach(row => {
+                let show = true;
+
+                if (advertiser !== 'all') {
+                    const advName = row.cells[0].textContent.toLowerCase();
+                    if (!advName.includes(advertiser)) show = false;
+                }
+
+                if (salesperson !== 'all') {
+                    const salesName = row.cells[1].textContent.toLowerCase();
+                    const salesMap = {
+                        'john': 'john martinez',
+                        'sarah': 'sarah chen',
+                        'michael': 'michael anderson',
+                        'emily': 'emily rodriguez',
+                        'david': 'david kim',
+                        'jessica': 'jessica thompson'
+                    };
+                    if (!salesName.includes(salesMap[salesperson])) show = false;
+                }
+
+                if (vertical !== 'all') {
+                    const verticalText = row.cells[2].textContent.toLowerCase();
+                    const verticalMap = {
+                        'gaming': 'gaming',
+                        'mne': 'm&e',
+                        'retail': 'retail',
+                        'finservices': 'fin services'
+                    };
+                    if (!verticalText.includes(verticalMap[vertical])) show = false;
+                }
+
+                row.style.display = show ? '' : 'none';
+            });
+        }
+
+        function getChartData() {
+            const data = {
+                'daily': {
+                    labels: Array.from({length: 30}, (_, i) => `Day ${i+1}`),
+                    mobile: Array.from({length: 30}, () => (Math.random() * 0.5 + 0.4).toFixed(2)),
+                    web: Array.from({length: 30}, () => (Math.random() * 0.3 + 0.2).toFixed(2)),
+                    ctv: Array.from({length: 30}, () => (Math.random() * 0.15 + 0.1).toFixed(2))
+                },
+                'weekly': {
+                    labels: Array.from({length: 12}, (_, i) => `Week ${i+1}`),
+                    mobile: [2.4, 2.7, 2.9, 3.1, 3.4, 3.6, 3.8, 4.0, 4.2, 4.4, 4.5, 4.3],
+                    web: [1.3, 1.5, 1.6, 1.8, 1.9, 2.0, 2.1, 2.3, 2.4, 2.5, 2.6, 2.5],
+                    ctv: [0.8, 0.9, 0.9, 1.0, 1.1, 1.1, 1.2, 1.3, 1.3, 1.4, 1.4, 1.3]
+                },
+                'quarterly': {
+                    labels: ['Q1 2025', 'Q2 2025', 'Q3 2025', 'Q4 2025', 'Q1 2026', 'Q2 2026'],
+                    mobile: [6.2, 7.4, 8.9, 10.2, 11.5, 12.8],
+                    web: [4.1, 4.8, 5.2, 6.1, 6.9, 7.6],
+                    ctv: [2.3, 2.6, 2.9, 3.2, 3.5, 3.9]
+                }
+            };
+            return data[currentGranularity];
+        }
+
+        function updateCharts() {
+            const data = getChartData();
+
+            // Update Spend Chart
+            if (spendChartInstance) spendChartInstance.destroy();
+            const spendCtx = document.getElementById('spendChart').getContext('2d');
+            spendChartInstance = new Chart(spendCtx, {
+                type: 'line',
+                data: {
+                    labels: data.labels,
+                    datasets: [
+                        {
+                            label: 'Mobile',
+                            data: data.mobile,
+                            borderColor: '#2E7D32',
+                            backgroundColor: 'rgba(46, 125, 50, 0.1)',
+                            tension: 0.4,
+                            fill: true,
+                            borderWidth: 3
+                        },
+                        {
+                            label: 'Web',
+                            data: data.web,
+                            borderColor: '#1565C0',
+                            backgroundColor: 'rgba(21, 101, 192, 0.1)',
+                            tension: 0.4,
+                            fill: true,
+                            borderWidth: 3
+                        },
+                        {
+                            label: 'CTV',
+                            data: data.ctv,
+                            borderColor: '#6A1B9A',
+                            backgroundColor: 'rgba(106, 27, 154, 0.1)',
+                            tension: 0.4,
+                            fill: true,
+                            borderWidth: 3
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    plugins: {
+                        legend: {
+                            display: true,
+                            position: 'top',
+                            labels: {
+                                font: { size: 14, weight: '600' },
+                                padding: 20,
+                                usePointStyle: true
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                callback: function(value) {
+                                    return currentGranularity === 'daily' ? '$' + value + 'M' : '$' + value + 'M';
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+
+            // Update Product Mix Chart
+            if (productMixChartInstance) productMixChartInstance.destroy();
+            const mixCtx = document.getElementById('productMixChart').getContext('2d');
+            productMixChartInstance = new Chart(mixCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['Gaming', 'M&E', 'Retail', 'Fin Services'],
+                    datasets: [
+                        {
+                            label: 'Mobile',
+                            data: [5.8, 3.2, 2.4, 1.4],
+                            backgroundColor: '#2E7D32'
+                        },
+                        {
+                            label: 'Web',
+                            data: [1.6, 2.1, 2.8, 1.1],
+                            backgroundColor: '#1565C0'
+                        },
+                        {
+                            label: 'CTV',
+                            data: [0.8, 1.1, 0.6, 1.4],
+                            backgroundColor: '#6A1B9A'
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    plugins: {
+                        legend: {
+                            display: true,
+                            position: 'top',
+                            labels: {
+                                font: { size: 14, weight: '600' },
+                                padding: 20,
+                                usePointStyle: true
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            stacked: true
+                        },
+                        y: {
+                            stacked: true,
+                            beginAtZero: true,
+                            ticks: {
+                                callback: function(value) {
+                                    return '$' + value + 'M';
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Export and Share functions
+        function exportToPDF() {
+            window.print();
+        }
+
+        function shareLink() {
+            const url = window.location.href;
+            if (navigator.clipboard) {
+                navigator.clipboard.writeText(url).then(() => {
+                    alert('Dashboard link copied to clipboard!');
+                }).catch(() => {
+                    prompt('Copy this link:', url);
+                });
+            } else {
+                prompt('Copy this link:', url);
+            }
+        }
+
+        // Initialize all charts on page load
+        initPieCharts(baseData.mobile, baseData.web, baseData.ctv);
+        updateCharts();
+    </script>
+</body>
+</html>
