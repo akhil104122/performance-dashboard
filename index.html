@@ -200,7 +200,23 @@
         .section-title {
             font-size: 28px;
             font-weight: 700;
+            margin-bottom: 0px;
+        }
+
+        .insight-box {
+            background: #F0F7FF;
+            border-left: 4px solid #007AFF;
+            border-radius: 8px;
+            padding: 16px 20px;
             margin-bottom: 20px;
+            font-size: 15px;
+            color: #1D1D1F;
+            line-height: 1.6;
+        }
+
+        .insight-box strong {
+            color: #007AFF;
+            font-weight: 600;
         }
 
         .card-grid {
@@ -564,32 +580,44 @@
         </div>
     </div>
 
-    <!-- Executive KPIs -->
-    <div class="kpi-grid">
-        <div class="kpi-card">
-            <div class="kpi-label">Total Revenue</div>
-            <div class="kpi-value" id="totalRevenue">$24.3M</div>
-            <div class="kpi-change positive" id="revenueChange">↑ 42%</div>
-            <div class="comparison-label" id="revenueComparison">vs Q1 2026</div>
+    <!-- 30-Second Executive View -->
+    <div class="section">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+            <div class="section-title" style="margin-bottom: 0;">30-Second Executive View</div>
+            <div style="font-size: 14px; color: #6E6E73; font-style: italic;">Are we growing? Where's the risk?</div>
         </div>
-        <div class="kpi-card">
-            <div class="kpi-label">Active Advertisers</div>
-            <div class="kpi-value" id="activeAdvertisers">287</div>
-            <div class="kpi-change positive" id="advertisersChange">↑ 18%</div>
-            <div class="comparison-label" id="advertisersComparison">vs Q1 2026</div>
+        <div class="insight-box" id="executiveSummary">
+            <strong>The story:</strong> Portfolio revenue up <strong>42%</strong> QoQ with accelerating growth across all products. Gaming vertical leading with <strong>67% growth</strong>, but churn creeping up <strong>2.1pts</strong> — 2 clients at risk (Netflix -12%, Paramount+ -24%). Top 10 concentration remains medium at <strong>68%</strong>.
         </div>
-        <div class="kpi-card">
-            <div class="kpi-label">Churn Rate</div>
-            <div class="kpi-value" id="churnRate">8.3%</div>
-            <div class="kpi-change negative" id="churnChange">↑ 2.1%</div>
-            <div class="comparison-label" id="churnComparison">vs Q1 2026</div>
+        <div class="kpi-grid">
+            <div class="kpi-card">
+                <div class="kpi-label">Total Revenue</div>
+                <div class="kpi-value" id="totalRevenue">$24.3M</div>
+                <div class="kpi-change positive" id="revenueChange">↑ 42%</div>
+                <div class="comparison-label" id="revenueComparison">vs Q1 2026</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-label">Active Advertisers</div>
+                <div class="kpi-value" id="activeAdvertisers">287</div>
+                <div class="kpi-change positive" id="advertisersChange">↑ 18%</div>
+                <div class="comparison-label" id="advertisersComparison">vs Q1 2026</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-label">Churn Rate</div>
+                <div class="kpi-value" id="churnRate">8.3%</div>
+                <div class="kpi-change negative" id="churnChange">↑ 2.1%</div>
+                <div class="comparison-label" id="churnComparison">vs Q1 2026</div>
+            </div>
         </div>
     </div>
 
     <!-- Spend Distribution (Pie Charts) -->
     <div class="section">
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
-            <div class="section-title" style="margin-bottom: 0;">Spend Distribution</div>
+            <div>
+                <div class="section-title" style="margin-bottom: 0;">Spend Distribution</div>
+                <div style="font-size: 14px; color: #6E6E73; font-style: italic; margin-top: 4px;">Where's the concentration risk?</div>
+            </div>
             <div class="granularity-toggle">
                 <button class="granularity-btn active" id="viewProduct" onclick="switchPieView('product')">By Product <span style="margin-left: 4px;">→</span></button>
                 <button class="granularity-btn" id="viewVertical" onclick="switchPieView('vertical')">By Vertical <span style="margin-left: 4px;">→</span></button>
@@ -622,7 +650,12 @@
 
     <!-- Product Performance -->
     <div class="section">
-        <div class="section-title">Product Performance</div>
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+            <div>
+                <div class="section-title" style="margin-bottom: 0;">Product Performance</div>
+                <div style="font-size: 14px; color: #6E6E73; font-style: italic; margin-top: 4px;">Which products are driving growth?</div>
+            </div>
+        </div>
         <div class="card-grid">
             <div class="card">
                 <div class="card-header">
@@ -712,14 +745,22 @@
 
     <!-- Spend Trend Chart -->
     <div class="chart-container">
-        <div class="chart-title">Spend Trend</div>
-        <div class="chart-subtitle" id="chartSubtitle">Quarterly View (Q1 2025 - Q2 2026) • Cohort Comparison vs Previous Period</div>
+        <div>
+            <div class="chart-title">Spend Trend</div>
+            <div style="font-size: 14px; color: #6E6E73; font-style: italic; margin-top: 4px; margin-bottom: 12px;">What's the trend? Accelerating or slowing?</div>
+            <div class="chart-subtitle" id="chartSubtitle">Quarterly View (Q1 2025 - Q2 2026) • Cohort Comparison vs Previous Period</div>
+        </div>
         <canvas id="spendChart" height="80"></canvas>
     </div>
 
     <!-- Vertical Performance -->
     <div class="section">
-        <div class="section-title">Vertical Performance</div>
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+            <div>
+                <div class="section-title" style="margin-bottom: 0;">Vertical Performance</div>
+                <div style="font-size: 14px; color: #6E6E73; font-style: italic; margin-top: 4px;">Which verticals are winning or losing?</div>
+            </div>
+        </div>
         <div class="vertical-grid">
             <div class="vertical-card">
                 <div class="vertical-title">GAMING</div>
@@ -761,14 +802,22 @@
 
     <!-- Product Mix by Vertical Chart -->
     <div class="chart-container">
-        <div class="chart-title">Product Mix by Vertical</div>
-        <div class="chart-subtitle">Mobile, Web, TV across Gaming, M&E, Retail, Fin Services</div>
+        <div>
+            <div class="chart-title">Product Mix by Vertical</div>
+            <div style="font-size: 14px; color: #6E6E73; font-style: italic; margin-top: 4px; margin-bottom: 12px;">Where should we double down or diversify?</div>
+            <div class="chart-subtitle">Mobile, Web, TV across Gaming, M&E, Retail, Fin Services</div>
+        </div>
         <canvas id="productMixChart" height="80"></canvas>
     </div>
 
     <!-- Client Health & Prioritization -->
     <div class="section">
-        <div class="section-title">Client Prioritization</div>
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+            <div>
+                <div class="section-title" style="margin-bottom: 0;">Client Prioritization</div>
+                <div style="font-size: 14px; color: #6E6E73; font-style: italic; margin-top: 4px;">Who needs attention? Who's a whale?</div>
+            </div>
+        </div>
         <div class="churn-table">
             <table>
                 <thead>
