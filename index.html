@@ -333,12 +333,6 @@
     <div class="rank-list" id="rankList"></div>
   </div>
 
-  <div class="card">
-    <div class="card-head"><h2 class="card-title">Full metrics</h2></div>
-    <p class="card-note">Every reported column, ML vs non-ML, per creative. Click a header to sort.</p>
-    <div class="table-scroll" id="fullTableWrap"></div>
-  </div>
-
   <footer class="foot" id="footNote"></footer>
 </div>
 
@@ -912,76 +906,6 @@
     };
   }
 
-  // ---------- Full table ----------
-  var FULL_COLS = [
-    { key: "campaign", label: "Creative" },
-    { key: "series", label: "Series" },
-    { key: "impressions", label: "Impressions", fmt: num },
-    { key: "reach", label: "Reach", fmt: num },
-    { key: "clicks", label: "Clicks", fmt: num },
-    { key: "ctr", label: "CTR", fmt: pct2 },
-    { key: "appOpens", label: "App Opens", fmt: num },
-    { key: "mau1", label: "MAU-1", fmt: num },
-    { key: "mau3", label: "MAU-3", fmt: num },
-    { key: "impToMau3", label: "Imp→MAU-3", fmt: pct2 },
-    { key: "appOpenToMau3", label: "AppOpen→MAU-3", fmt: pct1 },
-    { key: "mau15", label: "MAU-15", fmt: num },
-    { key: "impToMau15", label: "Imp→MAU-15", fmt: pct2 },
-    { key: "frequency", label: "Frequency", fmt: function (v) { return v.toFixed(2); } },
-    { key: "hov", label: "HOV/user (24h, min)", fmt: function (v) { return v == null ? "—" : min1(v); } }
-  ];
-  var fullSort = { key: null, dir: 1 };
-  function fullRows() {
-    var rows = [];
-    filteredData().forEach(function (d) {
-      rows.push(Object.assign({ campaign: d.campaign, series: "ML-targeted", seriesKey: "ml" }, d.ml));
-      rows.push(Object.assign({ campaign: d.campaign, series: "Non-ML-targeted", seriesKey: "nonMl" }, d.nonMl));
-    });
-    return rows;
-  }
-  function renderFullTable() {
-    var rows = fullRows();
-    if (fullSort.key) {
-      rows.sort(function (a, b) {
-        var av = a[fullSort.key], bv = b[fullSort.key];
-        if (av == null) av = -Infinity;
-        if (bv == null) bv = -Infinity;
-        if (typeof av === "string") return av.localeCompare(bv) * fullSort.dir;
-        return (av - bv) * fullSort.dir;
-      });
-    }
-    var html = '<table class="data-table"><thead><tr>';
-    FULL_COLS.forEach(function (c) {
-      var arrow = fullSort.key === c.key ? (fullSort.dir === 1 ? " ▲" : " ▼") : "";
-      html += '<th data-key="' + c.key + '">' + escapeHtml(c.label) + arrow + '</th>';
-    });
-    html += '</tr></thead><tbody>';
-    rows.forEach(function (r) {
-      html += '<tr>';
-      FULL_COLS.forEach(function (c) {
-        if (c.key === "campaign") { html += '<td>' + escapeHtml(r.campaign) + '</td>'; return; }
-        if (c.key === "series") {
-          var color = r.seriesKey === "ml" ? "var(--series-1)" : "var(--series-2)";
-          html += '<td><span class="series-dot" style="background:' + color + '"></span>' + escapeHtml(r.series) + '</td>';
-          return;
-        }
-        var v = r[c.key];
-        html += '<td>' + (v == null ? "—" : c.fmt(v)) + '</td>';
-      });
-      html += '</tr>';
-    });
-    html += '</tbody></table>';
-    var wrap = document.getElementById("fullTableWrap");
-    wrap.innerHTML = html;
-    Array.prototype.forEach.call(wrap.querySelectorAll("th"), function (th) {
-      th.addEventListener("click", function () {
-        var key = th.getAttribute("data-key");
-        if (fullSort.key === key) fullSort.dir *= -1; else { fullSort.key = key; fullSort.dir = 1; }
-        renderFullTable();
-      });
-    });
-  }
-
   // ---------- toggles ----------
   function wireToggle(btnId, wrapChartId, wrapTableId, stateKey, renderFn) {
     document.getElementById(btnId).addEventListener("click", function () {
@@ -1016,7 +940,6 @@
     renderM3Chart();
     renderM15Chart();
     renderRankList();
-    renderFullTable();
   }
   window.addEventListener("resize", function () { renderHovChart(); renderM3Chart(); renderM15Chart(); });
 
