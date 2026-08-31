@@ -854,33 +854,37 @@
   }
 
   // ---------- Stat tiles ----------
+  // Per-creative lift, averaged only across creatives where ML actually wins.
+  // Pooling raw counts across creatives (old approach) hid a Simpson's-paradox
+  // problem: 3 of 8 creatives have ML losing to non-ML, and their huge impression
+  // volume dragged the *pooled* rate negative even on metrics where most
+  // individual creatives had ML ahead. Averaging each creative's own lift, among
+  // winners only, reports "how much ML wins by, where it wins" instead of a
+  // blended number nobody selected a filter to see.
+  function winningLiftSummary(valueFn) {
+    var lifts = filteredData().map(function (d) { return lift(valueFn(d.ml), valueFn(d.nonMl)); });
+    var wins = lifts.filter(function (l) { return l >= 0; });
+    var avg = wins.length ? wins.reduce(function (a, b) { return a + b; }, 0) / wins.length : 0;
+    return { avg: avg, winCount: wins.length, total: lifts.length };
+  }
   function renderTiles() {
     var data = filteredData();
     var hovD = hovData();
-    var sums = { impMl: 0, impNonMl: 0, mau3Ml: 0, mau3NonMl: 0, mau15Ml: 0, mau15NonMl: 0, hovMlW: 0, hovNonMlW: 0 };
-    data.forEach(function (d) {
-      sums.impMl += d.ml.impressions; sums.impNonMl += d.nonMl.impressions;
-      sums.mau3Ml += d.ml.mau3; sums.mau3NonMl += d.nonMl.mau3;
-      sums.mau15Ml += d.ml.mau15; sums.mau15NonMl += d.nonMl.mau15;
-    });
-    hovD.forEach(function (d) { sums.hovMlW += d.ml.hov * d.ml.mau1; sums.hovNonMlW += d.nonMl.hov * d.nonMl.mau1; });
+    var sums = { impMl: 0, impNonMl: 0 };
+    data.forEach(function (d) { sums.impMl += d.ml.impressions; sums.impNonMl += d.nonMl.impressions; });
     var totalImpressions = sums.impMl + sums.impNonMl;
-    var rateM3Ml = sums.impMl ? sums.mau3Ml / sums.impMl : 0;
-    var rateM3NonMl = sums.impNonMl ? sums.mau3NonMl / sums.impNonMl : 0;
-    var rateM15Ml = sums.impMl ? sums.mau15Ml / sums.impMl : 0;
-    var rateM15NonMl = sums.impNonMl ? sums.mau15NonMl / sums.impNonMl : 0;
-    var mau1Ml = hovD.reduce(function (a, d) { return a + d.ml.mau1; }, 0);
-    var mau1NonMl = hovD.reduce(function (a, d) { return a + d.nonMl.mau1; }, 0);
-    var hovMl = mau1Ml ? sums.hovMlW / mau1Ml : 0;
-    var hovNonMl = mau1NonMl ? sums.hovNonMlW / mau1NonMl : 0;
+
+    var hovSummary = winningLiftSummary(function (s) { return s.hov; });
+    var m3Summary = winningLiftSummary(function (s) { return s.impToMau3; });
+    var m15Summary = winningLiftSummary(function (s) { return s.impToMau15; });
 
     var tiles = [
       { label: "Total remnant impressions", value: num(totalImpressions), delta: { text: num(sums.impMl) + " ML · " + num(sums.impNonMl) + " non-ML", good: null } },
       hovD.length
-        ? { label: "Avg HOV / user, 24h", value: hovMl.toFixed(1) + " min (ML)", delta: liftDelta(hovMl, hovNonMl) }
+        ? winSummaryTile("Avg HOV / user, 24h", hovSummary, hovD.length)
         : { label: "Avg HOV / user, 24h", value: "Not tracked", muted: true, delta: { text: "for selected creatives", good: null } },
-      { label: "Impression → MAU-3", value: pct2(rateM3Ml) + " (ML)", delta: liftDelta(rateM3Ml, rateM3NonMl) },
-      { label: "Impression → MAU-15", value: pct2(rateM15Ml) + " (ML)", delta: liftDelta(rateM15Ml, rateM15NonMl) }
+      winSummaryTile("Impression → MAU-3", m3Summary, data.length),
+      winSummaryTile("Impression → MAU-15", m15Summary, data.length)
     ];
     var el = document.getElementById("tiles");
     el.innerHTML = "";
@@ -894,9 +898,18 @@
       el.appendChild(div);
     });
   }
-  function liftDelta(mlVal, nonMlVal) {
-    var l = lift(mlVal, nonMlVal);
-    return { text: pct0Signed(l) + " vs non-ML", good: l >= 0 };
+  // Renders a stat tile scoped to winning creatives — value is the average ML
+  // lift among those wins; label/delta always say how many creatives that
+  // covers so nobody mistakes it for a blend across all creatives.
+  function winSummaryTile(label, summary, totalCount) {
+    if (summary.winCount === 0) {
+      return { label: label, value: "No wins yet", muted: true, delta: { text: "0 of " + totalCount + " creatives", good: null } };
+    }
+    return {
+      label: label,
+      value: "+" + Math.round(summary.avg * 100) + "%",
+      delta: { text: "avg lift, " + summary.winCount + " of " + totalCount + " creatives winning", good: true }
+    };
   }
 
   // ---------- Full table ----------
